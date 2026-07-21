@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sistem Pendataan Guru & Tenaga Kependidikan - SMKN 4 Kolaka Utara</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- SheetJS untuk Ekspor Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            -webkit-tap-highlight-color: transparent;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        .touch-action-manipulation {
+            touch-action: manipulation;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white !important; color: black !important; }
+            .print-card { border: none !important; box-shadow: none !important; }
+        }
+    </style>
+</head>
+<body class="h-full text-slate-800 flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- Navigasi Atas -->
+    <header class="bg-indigo-950 text-white shadow-md sticky top-0 z-40 no-print border-b border-indigo-900">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            
+            <!-- Logo Sekolah dan Judul Aplikasi -->
+            <div class="flex items-center space-x-2.5 min-w-0">
+                <div class="bg-white p-1 rounded-xl shadow-inner flex items-center justify-center w-10 h-10 shrink-0 border border-indigo-200">
+                    <img src="https://i.ibb.co/YTqNCdxQ/logo.png" 
+                         onerror="this.onerror=null; this.src='https://via.placeholder.com/40?text=SMK';" 
+                         alt="Logo SMKN 4 Kolaka Utara" 
+                         class="w-full h-full object-contain">
+                </div>
+                <div class="truncate">
+                    <h1 class="font-bold text-xs sm:text-base leading-tight tracking-tight truncate">SMKN 4 KOLAKA UTARA</h1>
+                    <p class="text-[10px] sm:text-xs text-indigo-300 font-medium truncate">Pendataan Guru & Pemberkasan Terintegrasi Drive</p>
+                </div>
+            </div>
+
+            <!-- Tombol Pindah Tab -->
+            <div class="flex items-center space-x-1.5 shrink-0">
+                <button id="navFormBtn" onclick="switchTab('form')" class="px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-xs font-semibold rounded-lg bg-indigo-800 text-white hover:bg-indigo-700 transition-all flex items-center space-x-1 border border-indigo-700/60 active:scale-95 touch-action-manipulation">
+                    <i class="fa-solid fa-file-pen text-indigo-300"></i>
+                    <span class="text-[11px] sm:text-xs">Form</span>
+                </button>
+                <button id="navAdminBtn" onclick="openAdminAccess()" class="px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition-all flex items-center space-x-1 active:scale-95 touch-action-manipulation">
+                    <i class="fa-solid fa-user-shield text-indigo-200"></i>
+                    <span class="text-[11px] sm:text-xs">Operator</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-3 py-4 sm:p-6 lg:p-8">
+
+        <!-- Wadah Notifikasi Toast -->
+        <div id="toastContainer" class="fixed top-20 right-3 left-3 sm:left-auto sm:right-6 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+
+        <!-- TAB 1: FORM PENDATAAN GURU -->
+        <section id="sectionForm" class="space-y-4 sm:space-y-6">
+            
+            <!-- Banner Petunjuk -->
+            <div class="bg-gradient-to-br from-indigo-800 via-indigo-900 to-slate-900 text-white p-4 sm:p-7 rounded-2xl shadow-lg relative overflow-hidden">
+                <div class="absolute -right-6 -bottom-6 w-32 h-32 bg-indigo-500/10 rounded-full blur-2xl"></div>
+                <div class="relative z-10 space-y-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="inline-flex items-center bg-emerald-500/30 text-emerald-100 text-[10px] sm:text-xs px-2.5 py-0.5 rounded-full font-medium border border-emerald-400/30">
+                            <i class="fa-solid fa-circle-check mr-1 text-emerald-300"></i> Google Drive Multi-Folder Aktif
+                        </span>
+                        <a href="https://docs.google.com/spreadsheets/d/1Z6SJj8pteLICgLNGI7gF1oYXLts_A5RFCPnmH7glEvw/edit?usp=drive_web" target="_blank" class="inline-flex items-center bg-amber-500/30 text-amber-100 text-[10px] sm:text-xs px-2.5 py-0.5 rounded-full font-medium border border-amber-400/30 hover:bg-amber-500/40 transition-all">
+                            <i class="fa-solid fa-file-excel mr-1 text-amber-300"></i> Rekap Google Sheets Live
+                        </a>
+                    </div>
+                    <h2 class="text-base sm:text-2xl font-extrabold tracking-tight leading-snug">
+                        Formulir Registrasi & Pendataan Sertifikasi Guru
+                    </h2>
+                    <p class="text-indigo-200 text-[11px] sm:text-xs leading-relaxed opacity-95">
+                        Isikan data diri dan unggah dokumen PDF persyaratan. Berkas otomatis tersimpan rapi sesuai folder tujuan di Google Drive Sekolah.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Isian Formulir -->
+            <form id="guruForm" onsubmit="handleFormSubmit(event)" class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-7 space-y-6">
+                
+                <!-- Bagian I: Data Diri Guru -->
+                <div class="space-y-4">
+                    <div class="flex items-center space-x-2 border-b border-slate-100 pb-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-800 flex items-center justify-center font-bold text-xs shrink-0">1</span>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900">Identitas Pegawai</h3>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-5 pt-1">
+                        
+                        <!-- Nama Lengkap -->
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                                Nama Guru (Beserta Gelar) <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text" id="namaGuru" required 
+                                placeholder="Contoh: Anbar Bahreisi, S.Pd., M.Pd." 
+                                class="w-full px-3.5 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-xs sm:text-sm font-semibold text-slate-900 placeholder:text-slate-400 transition-all min-h-[46px]">
+                        </div>
+
+                        <!-- Status Kepegawaian -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                                Jenis Kepegawaian <span class="text-red-500">*</span>
+                            </label>
+                            <select id="jenisKepegawaian" required onchange="handleKepegawaianChange()" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-xs sm:text-sm font-medium text-slate-800 bg-white transition-all min-h-[46px]">
+                                <option value="">-- Pilih Kepegawaian --</option>
+                                <option value="PNS">PNS</option>
+                                <option value="PPPK Penuh Waktu">PPPK Penuh Waktu</option>
+                                <option value="PPPK Paruh Waktu">PPPK Paruh Waktu</option>
+                                <option value="Non ASN">Non ASN</option>
+                            </select>
+                        </div>
+
+                        <!-- Nomor Induk Pegawai -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                                NIP <span id="nipRequiredTag" class="text-red-500">*</span>
+                            </label>
+                            <input type="text" id="nipGuru" placeholder="Masukkan 18 digit NIP" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-xs sm:text-sm font-medium text-slate-800 transition-all min-h-[46px]">
+                            <p id="nipHelpText" class="text-[10px] text-slate-500 mt-1">NIP wajib diisi untuk PNS & PPPK.</p>
+                        </div>
+
+                        <!-- NUPTK -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                                NUPTK <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text" id="nuptkGuru" required placeholder="Masukkan 16 digit NUPTK" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-xs sm:text-sm font-medium text-slate-800 transition-all min-h-[46px]">
+                        </div>
+
+                        <!-- Pangkat Golongan -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                                Pangkat / Golongan <span class="text-red-500">*</span>
+                            </label>
+                            <select id="pangkatGolongan" required class="w-full px-3.5 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-xs sm:text-sm font-medium text-slate-800 bg-white transition-all min-h-[46px]">
+                                <option value="">-- Pilih Pangkat / Golongan --</option>
+                                <option value="Pembina Utama / IV/e">Pembina Utama / IV/e</option>
+                                <option value="Pembina Utama Madya / IV/d">Pembina Utama Madya / IV/d</option>
+                                <option value="Pembina Utama Muda / IV/c">Pembina Utama Muda / IV/c</option>
+                                <option value="Pembina Tingkat I / IV/b">Pembina Tingkat I / IV/b</option>
+                                <option value="Pembina / IV/a">Pembina / IV/a</option>
+                                <option value="Penata Tingkat I / III/d">Penata Tingkat I / III/d</option>
+                                <option value="Penata / III/c">Penata / III/c</option>
+                                <option value="Penata Muda Tingkat I / III/b">Penata Muda Tingkat I / III/b</option>
+                                <option value="Penata Muda / III/a">Penata Muda / III/a</option>
+                                <option value="IX (PPPK)">IX (PPPK)</option>
+                                <option value="X (PPPK)">X (PPPK)</option>
+                                <option value="XI (PPPK)">XI (PPPK)</option>
+                                <option value="XII (PPPK)">XII (PPPK)</option>
+                                <option value="Non Golongan / -">Non Golongan / -</option>
+                            </select>
+                        </div>
+
+                        <!-- Mata Pelajaran -->
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                                Mata Pelajaran Yang Diampu <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text" id="mapelGuru" required placeholder="Contoh: Pemrograman Web / Bahasa Indonesia" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-xs sm:text-sm font-semibold text-slate-900 transition-all min-h-[46px]">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bagian II: Berkas Persyaratan -->
+                <div class="space-y-4 pt-3 border-t border-slate-100">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-800 flex items-center justify-center font-bold text-xs shrink-0">2</span>
+                            <h3 class="text-sm sm:text-base font-bold text-slate-900">Upload Berkas Persyaratan (PDF)</h3>
+                        </div>
+                        <span class="text-[11px] text-indigo-600 font-semibold flex items-center gap-1">
+                            <i class="fa-brands fa-google-drive"></i> Terhubung Folder Drive
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-5 pt-1">
+                        
+                        <!-- File SK Pangkat -->
+                        <div class="p-3.5 sm:p-4 border border-slate-200 rounded-xl bg-slate-50 hover:bg-white transition-all">
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="block text-xs sm:text-sm font-semibold text-slate-800">SK Kepangkatan Terakhir <span class="text-red-500">*</span></label>
+                                <span class="bg-indigo-100 text-indigo-700 text-[10px] px-2 py-0.5 rounded font-bold">PDF</span>
+                            </div>
+                            <a href="https://drive.google.com/drive/folders/1lAi3_nIcuTzmZiOplaV1Pv6Rs0eubZhA" target="_blank" class="inline-flex items-center text-[10px] text-indigo-600 hover:underline mb-2 font-medium">
+                                <i class="fa-solid fa-folder-open mr-1"></i> Buka Folder SK Kepangkatan
+                            </a>
+                            <input type="file" id="fileSKPangkat" accept=".pdf" required class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
+                        </div>
+
+                        <!-- File KGB -->
+                        <div class="p-3.5 sm:p-4 border border-slate-200 rounded-xl bg-slate-50 hover:bg-white transition-all">
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="block text-xs sm:text-sm font-semibold text-slate-800">KGB Terakhir <span class="text-red-500">*</span></label>
+                                <span class="bg-indigo-100 text-indigo-700 text-[10px] px-2 py-0.5 rounded font-bold">PDF</span>
+                            </div>
+                            <a href="https://drive.google.com/drive/folders/1-DyHzYkQKZNehpc8YylKQf6_vwAb2vUT" target="_blank" class="inline-flex items-center text-[10px] text-indigo-600 hover:underline mb-2 font-medium">
+                                <i class="fa-solid fa-folder-open mr-1"></i> Buka Folder KGB Terakhir
+                            </a>
+                            <input type="file" id="fileKGB" accept=".pdf" required class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
+                        </div>
+
+                        <!-- File Rekening Bank -->
+                        <div class="p-3.5 sm:p-4 border border-slate-200 rounded-xl bg-slate-50 hover:bg-white transition-all">
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="block text-xs sm:text-sm font-semibold text-slate-800">Buku Rekening Bank SULTRA <span class="text-red-500">*</span></label>
+                                <span class="bg-indigo-100 text-indigo-700 text-[10px] px-2 py-0.5 rounded font-bold">PDF</span>
+                            </div>
+                            <p class="text-[10px] text-slate-500 mb-2">Unggah scan halaman depan buku rekening Bank SULTRA</p>
+                            <input type="file" id="fileRekening" accept=".pdf" required class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
+                        </div>
+
+                        <!-- File SK Aktif Mengajar -->
+                        <div class="p-3.5 sm:p-4 border border-indigo-200 bg-indigo-50/40 rounded-xl hover:bg-white transition-all">
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="block text-xs sm:text-sm font-bold text-slate-900">Surat Keterangan Aktif Mengajar <span class="text-red-500">*</span></label>
+                                <span class="bg-indigo-100 text-indigo-800 text-[10px] px-2 py-0.5 rounded font-bold">PDF</span>
+                            </div>
+                            <a href="https://drive.google.com/drive/folders/1a5PGkEnFntyYDFq1HlmaGkg7WG9K2A-W" target="_blank" class="inline-flex items-center text-[10px] text-indigo-600 hover:underline mb-2 font-medium">
+                                <i class="fa-solid fa-folder-open mr-1"></i> Buka Folder Surat Keterangan
+                            </a>
+                            <input type="file" id="fileSKAktif" accept=".pdf" required class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-100 file:text-indigo-800 hover:file:bg-indigo-200 cursor-pointer">
+                        </div>
+
+                        <!-- File Surat Pernyataan -->
+                        <div class="md:col-span-2 p-3.5 sm:p-4 border border-indigo-200 bg-indigo-50/40 rounded-xl hover:bg-white transition-all">
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="block text-xs sm:text-sm font-bold text-slate-900">Surat Pernyataan Siap Mengembalikan Dana <span class="text-red-500">*</span></label>
+                                <span class="bg-indigo-100 text-indigo-800 text-[10px] px-2 py-0.5 rounded font-bold">PDF</span>
+                            </div>
+                            <a href="https://drive.google.com/drive/folders/1_1zrYiYudQ_Xx4hnyz_L-DATcHn86oIl" target="_blank" class="inline-flex items-center text-[10px] text-indigo-600 hover:underline mb-2 font-medium">
+                                <i class="fa-solid fa-folder-open mr-1"></i> Buka Folder Surat Pernyataan
+                            </a>
+                            <input type="file" id="filePernyataan" accept=".pdf" required class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-100 file:text-indigo-800 hover:file:bg-indigo-200 cursor-pointer">
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Tombol Submit -->
+                <div class="pt-3 border-t border-slate-100">
+                    <button type="submit" id="submitBtn" class="w-full py-3.5 px-6 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-lg hover:shadow-indigo-500/20 active:scale-98 transition-all flex items-center justify-center space-x-2 touch-action-manipulation">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <span id="submitBtnText">Kirim & Simpan ke Folder Google Drive Sekolah</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- TAB 2: PORTAL OPERATOR -->
+        <section id="sectionAdmin" class="hidden space-y-4 sm:space-y-6">
+            <div class="bg-slate-900 text-white p-4 sm:p-7 rounded-2xl shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div>
+                    <div class="flex items-center space-x-1.5 text-indigo-400 text-xs font-semibold mb-0.5">
+                        <i class="fa-solid fa-user-gear"></i>
+                        <span>PANEL OPERATOR SEKOLAH</span>
+                    </div>
+                    <h2 class="text-lg sm:text-2xl font-bold">Rekapitulasi Pendataan Guru</h2>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 pt-1 md:pt-0">
+                    <button onclick="openScriptModal()" class="px-3 py-2 bg-indigo-800 hover:bg-indigo-700 text-indigo-200 text-xs font-semibold rounded-xl border border-indigo-700 transition-all flex items-center justify-center space-x-1.5 active:scale-95">
+                        <i class="fa-solid fa-code"></i>
+                        <span>Script Backend Google</span>
+                    </button>
+                    <button onclick="exportToExcel()" class="flex-1 sm:flex-none px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl shadow transition-all flex items-center justify-center space-x-1.5 active:scale-95">
+                        <i class="fa-solid fa-file-excel"></i>
+                        <span>Ekspor Excel</span>
+                    </button>
+                    <button onclick="logoutAdmin()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-red-400 text-xs font-semibold rounded-xl border border-slate-700 transition-all flex items-center justify-center space-x-1 active:scale-95">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Keluar</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tautan Langsung Folder Drive -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <a href="https://drive.google.com/drive/folders/1lAi3_nIcuTzmZiOplaV1Pv6Rs0eubZhA" target="_blank" class="p-3.5 bg-white border border-slate-200 rounded-xl hover:border-indigo-400 hover:shadow-md transition-all flex items-center space-x-3">
+                    <div class="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold shrink-0">
+                        <i class="fa-solid fa-folder"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold text-slate-800 truncate">Folder SK Kepangkatan</p>
+                        <p class="text-[10px] text-slate-500">Google Drive SMKN 4</p>
+                    </div>
+                </a>
+
+                <a href="https://drive.google.com/drive/folders/1-DyHzYkQKZNehpc8YylKQf6_vwAb2vUT" target="_blank" class="p-3.5 bg-white border border-slate-200 rounded-xl hover:border-indigo-400 hover:shadow-md transition-all flex items-center space-x-3">
+                    <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold shrink-0">
+                        <i class="fa-solid fa-folder"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold text-slate-800 truncate">Folder KGB Terakhir</p>
+                        <p class="text-[10px] text-slate-500">Google Drive SMKN 4</p>
+                    </div>
+                </a>
+
+                <a href="https://drive.google.com/drive/folders/1_1zrYiYudQ_Xx4hnyz_L-DATcHn86oIl" target="_blank" class="p-3.5 bg-white border border-slate-200 rounded-xl hover:border-indigo-400 hover:shadow-md transition-all flex items-center space-x-3">
+                    <div class="w-9 h-9 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center font-bold shrink-0">
+                        <i class="fa-solid fa-folder"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold text-slate-800 truncate">Folder Surat Pernyataan</p>
+                        <p class="text-[10px] text-slate-500">Google Drive SMKN 4</p>
+                    </div>
+                </a>
+
+                <a href="https://drive.google.com/drive/folders/1a5PGkEnFntyYDFq1HlmaGkg7WG9K2A-W" target="_blank" class="p-3.5 bg-white border border-slate-200 rounded-xl hover:border-indigo-400 hover:shadow-md transition-all flex items-center space-x-3">
+                    <div class="w-9 h-9 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center font-bold shrink-0">
+                        <i class="fa-solid fa-folder"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold text-slate-800 truncate">Folder Surat Keterangan</p>
+                        <p class="text-[10px] text-slate-500">Google Drive SMKN 4</p>
+                    </div>
+                </a>
+
+                <a href="https://drive.google.com/drive/folders/1nZxKQaGRyB-YzxcRvIMYQNV_YqXO0luQ" target="_blank" class="p-3.5 bg-white border border-slate-200 rounded-xl hover:border-indigo-400 hover:shadow-md transition-all flex items-center space-x-3">
+                    <div class="w-9 h-9 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center font-bold shrink-0">
+                        <i class="fa-solid fa-folder"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold text-slate-800 truncate">Folder Rekap Excel</p>
+                        <p class="text-[10px] text-slate-500">Google Drive SMKN 4</p>
+                    </div>
+                </a>
+
+                <a href="https://docs.google.com/spreadsheets/d/1Z6SJj8pteLICgLNGI7gF1oYXLts_A5RFCPnmH7glEvw/edit?usp=drive_web" target="_blank" class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl hover:shadow-md transition-all flex items-center space-x-3">
+                    <div class="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold shrink-0">
+                        <i class="fa-solid fa-table"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold text-emerald-900 truncate">Buka Google Sheets Live</p>
+                        <p class="text-[10px] text-emerald-700">Rekap Otomatis Google Drive</p>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Tabel Data Guru -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-3.5 sm:p-4 border-b border-slate-200 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-2.5">
+                    <h3 class="font-bold text-slate-800 text-xs sm:text-sm">Daftar Guru Terdaftar</h3>
+                    <div class="relative w-full sm:w-64">
+                        <input type="text" id="searchInput" oninput="renderTable()" placeholder="Cari nama atau NIP..." class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-indigo-500">
+                        <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-3 text-xs text-slate-400"></i>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200">
+                                <th class="p-3">No</th>
+                                <th class="p-3">Nama Guru</th>
+                                <th class="p-3">Kepegawaian</th>
+                                <th class="p-3">NIP / NUPTK</th>
+                                <th class="p-3">Pangkat/Gol</th>
+                                <th class="p-3">Mata Pelajaran</th>
+                                <th class="p-3 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teacherTableBody" class="divide-y divide-slate-100 text-slate-800">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal Login Operator -->
+    <div id="loginModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 sm:p-7 space-y-5">
+            <div class="text-center">
+                <h3 class="text-base sm:text-lg font-bold text-slate-900">Login Operator Sekolah</h3>
+            </div>
+            <form onsubmit="handleAdminLogin(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Username</label>
+                    <input type="text" id="adminUser" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Password</label>
+                    <input type="password" id="adminPass" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold">
+                </div>
+                <div class="flex space-x-2 pt-2">
+                    <button type="button" onclick="closeLoginModal()" class="w-1/3 py-2.5 border rounded-xl text-xs font-bold text-slate-600">Batal</button>
+                    <button type="submit" class="w-2/3 py-2.5 bg-indigo-600 text-white rounded-xl text-xs font-bold">Masuk</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Script Google Apps Script -->
+    <div id="scriptModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-5 sm:p-7 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b pb-3">
+                <h3 class="text-base font-bold text-slate-900"><i class="fa-solid fa-code text-indigo-600 mr-2"></i>Kode Google Apps Script Auto-Save</h3>
+                <button onclick="closeScriptModal()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">&times;</button>
+            </div>
+            <p class="text-xs text-slate-600">
+                Salin kode berikut ke <strong>Extensions > Apps Script</strong> pada Google Sheets rekap Anda agar berkas otomatis tersimpan ke folder masing-masing:
+            </p>
+            <textarea id="scriptCodeArea" readonly class="w-full h-64 p-3 bg-slate-900 text-emerald-400 font-mono text-xs rounded-xl border border-slate-700 focus:outline-none">
+function doPost(e) {
+  try {
+    var data = JSON.parse(e.postData.contents);
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    
+    // Mapping Folder Google Drive
+    var folders = {
+      skPangkat: "1lAi3_nIcuTzmZiOplaV1Pv6Rs0eubZhA",
+      kgb: "1-DyHzYkQKZNehpc8YylKQf6_vwAb2vUT",
+      pernyataan: "1_1zrYiYudQ_Xx4hnyz_L-DATcHn86oIl",
+      skAktif: "1a5PGkEnFntyYDFq1HlmaGkg7WG9K2A-W",
+      rekap: "1nZxKQaGRyB-YzxcRvIMYQNV_YqXO0luQ"
+    };
+
+    function saveFile(base64Data, fileName, folderId) {
+      if (!base64Data) return "";
+      var folder = DriveApp.getFolderById(folderId);
+      var splitData = base64Data.split(",");
+      var contentType = splitData[0].match(/:(.*?);/)[1];
+      var bytes = Utilities.base64Decode(splitData[1]);
+      var blob = Utilities.newBlob(bytes, contentType, fileName);
+      var file = folder.createFile(blob);
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      return file.getUrl();
+    }
+
+    var timestamp = new Date();
+    var namaClean = data.nama.replace(/[^a-zA-Z0-9]/g, "_");
+
+    var urlSKPangkat = saveFile(data.files.skPangkat, "SK_Pangkat_" + namaClean + ".pdf", folders.skPangkat);
+    var urlKGB = saveFile(data.files.kgb, "KGB_" + namaClean + ".pdf", folders.kgb);
+    var urlRekening = saveFile(data.files.rekening, "Rekening_" + namaClean + ".pdf", folders.rekap);
+    var urlSKAktif = saveFile(data.files.skAktif, "SK_Aktif_" + namaClean + ".pdf", folders.skAktif);
+    var urlPernyataan = saveFile(data.files.pernyataan, "Pernyataan_" + namaClean + ".pdf", folders.pernyataan);
+
+    sheet.appendRow([
+      timestamp,
+      data.nama,
+      data.jenisKepegawaian,
+      data.nip,
+      data.nuptk,
+      data.pangkatGolongan,
+      data.mapel,
+      urlSKPangkat,
+      urlKGB,
+      urlRekening,
+      urlSKAktif,
+      urlPernyataan
+    ]);
+
+    return ContentService.createTextOutput(JSON.stringify({ "result": "success" }))
+      .setMimeType(ContentService.MimeType.JSON);
+
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ "result": "error", "error": err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+            </textarea>
+            <div class="flex justify-end space-x-2 pt-2">
+                <button type="button" onclick="copyScriptCode()" class="px-4 py-2 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-indigo-700 transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-copy"></i> Salin Kode
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // URL Web App Google Apps Script
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx_YOUR_SCRIPT_ID_HERE/exec";
+
+        // Inisialisasi Data Guru dari LocalStorage
+        let teachersData = JSON.parse(localStorage.getItem('smkn4_teachers_data')) || [];
+        let isAdminLoggedIn = sessionStorage.getItem('smkn4_admin_logged') === 'true';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (isAdminLoggedIn) {
+                switchTab('admin');
+            } else {
+                switchTab('form');
+            }
+        });
+
+        // Tab Navigation
+        function switchTab(tab) {
+            const sectionForm = document.getElementById('sectionForm');
+            const sectionAdmin = document.getElementById('sectionAdmin');
+            const navFormBtn = document.getElementById('navFormBtn');
+            const navAdminBtn = document.getElementById('navAdminBtn');
+
+            if (tab === 'form') {
+                sectionForm.classList.remove('hidden');
+                sectionAdmin.classList.add('hidden');
+                navFormBtn.className = "px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-xs font-semibold rounded-lg bg-indigo-800 text-white hover:bg-indigo-700 transition-all flex items-center space-x-1 border border-indigo-700/60 active:scale-95 touch-action-manipulation";
+                navAdminBtn.className = "px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition-all flex items-center space-x-1 active:scale-95 touch-action-manipulation";
+            } else if (tab === 'admin') {
+                if (!isAdminLoggedIn) {
+                    openLoginModal();
+                    return;
+                }
+                sectionForm.classList.add('hidden');
+                sectionAdmin.classList.remove('hidden');
+                navAdminBtn.className = "px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-xs font-semibold rounded-lg bg-indigo-800 text-white hover:bg-indigo-700 transition-all flex items-center space-x-1 border border-indigo-700/60 active:scale-95 touch-action-manipulation";
+                navFormBtn.className = "px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition-all flex items-center space-x-1 active:scale-95 touch-action-manipulation";
+                renderTable();
+            }
+        }
+
+        // Toggle Dynamic Required NIP
+        function handleKepegawaianChange() {
+            const jenis = document.getElementById('jenisKepegawaian').value;
+            const nipInput = document.getElementById('nipGuru');
+            const nipRequiredTag = document.getElementById('nipRequiredTag');
+
+            if (jenis === 'PNS' || jenis.includes('PPPK')) {
+                nipInput.required = true;
+                nipRequiredTag.classList.remove('hidden');
+            } else {
+                nipInput.required = false;
+                nipRequiredTag.classList.add('hidden');
+            }
+        }
+
+        // Convert File to Base64
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                if (!file) {
+                    resolve("");
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Handle Form Submit
+        async function handleFormSubmit(event) {
+            event.preventDefault();
+
+            const submitBtn = document.getElementById('submitBtn');
+            const submitBtnText = document.getElementById('submitBtnText');
+
+            // Set UI Loading State
+            submitBtn.disabled = true;
+            submitBtnText.textContent = "Mengunggah Berkas & Menyimpan Data...";
+            submitBtn.classList.add('opacity-75', 'cursor-not-allowed');
+
+            try {
+                // Ambil Nilai Form
+                const nama = document.getElementById('namaGuru').value;
+                const jenisKepegawaian = document.getElementById('jenisKepegawaian').value;
+                const nip = document.getElementById('nipGuru').value || '-';
+                const nuptk = document.getElementById('nuptkGuru').value;
+                const pangkatGolongan = document.getElementById('pangkatGolongan').value;
+                const mapel = document.getElementById('mapelGuru').value;
+
+                // Konversi File Berkas ke Base64
+                const fileSKPangkat = document.getElementById('fileSKPangkat').files[0];
+                const fileKGB = document.getElementById('fileKGB').files[0];
+                const fileRekening = document.getElementById('fileRekening').files[0];
+                const fileSKAktif = document.getElementById('fileSKAktif').files[0];
+                const filePernyataan = document.getElementById('filePernyataan').files[0];
+
+                const base64Files = {
+                    skPangkat: await fileToBase64(fileSKPangkat),
+                    kgb: await fileToBase64(fileKGB),
+                    rekening: await fileToBase64(fileRekening),
+                    skAktif: await fileToBase64(fileSKAktif),
+                    pernyataan: await fileToBase64(filePernyataan)
+                };
+
+                const formDataObj = {
+                    id: Date.now(),
+                    nama,
+                    jenisKepegawaian,
+                    nip,
+                    nuptk,
+                    pangkatGolongan,
+                    mapel,
+                    files: base64Files
+                };
+
+                // Kirim Data ke Google Apps Script (Opsional jika Script URL diatur)
+                if (GOOGLE_SCRIPT_URL && !GOOGLE_SCRIPT_URL.includes("YOUR_SCRIPT_ID_HERE")) {
+                    await fetch(GOOGLE_SCRIPT_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(formDataObj)
+                    });
+                }
+
+                // Simpan Local Copy untuk Rekapitulasi Operator
+                teachersData.unshift(formDataObj);
+                localStorage.setItem('smkn4_teachers_data', JSON.stringify(teachersData));
+
+                showToast("Berhasil! Data dan berkas guru berhasil dikirim.");
+                document.getElementById('guruForm').reset();
+
+            } catch (err) {
+                console.error(err);
+                showToast("Gagal mengunggah berkas. Silakan coba lagi.", "error");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtnText.textContent = "Kirim & Simpan ke Folder Google Drive Sekolah";
+                submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+            }
+        }
+
+        // Toast Notification System
+        function showToast(message, type = 'success') {
+            const toastContainer = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            const bgColor = type === 'success' ? 'bg-emerald-600' : 'bg-red-600';
+            const icon = type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation';
+
+            toast.className = `${bgColor} text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl flex items-center space-x-2 transition-all transform duration-300 pointer-events-auto`;
+            toast.innerHTML = `<i class="fa-solid ${icon} text-sm"></i> <span>${message}</span>`;
+
+            toastContainer.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // Render Table Data Guru
+        function renderTable() {
+            const tbody = document.getElementById('teacherTableBody');
+            const searchVal = document.getElementById('searchInput').value.toLowerCase();
+
+            tbody.innerHTML = '';
+
+            const filteredData = teachersData.filter(item => 
+                item.nama.toLowerCase().includes(searchVal) || 
+                item.nip.toLowerCase().includes(searchVal) ||
+                item.nuptk.toLowerCase().includes(searchVal)
+            );
+
+            if (filteredData.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="p-6 text-center text-slate-400 font-medium text-xs">
+                            Belum ada data guru terdaftar atau pencarian tidak ditemukan.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            filteredData.forEach((item, index) => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 border-b border-slate-100 transition-all";
+                tr.innerHTML = `
+                    <td class="p-3 font-semibold text-slate-500 text-center">${index + 1}</td>
+                    <td class="p-3 font-bold text-slate-900">${item.nama}</td>
+                    <td class="p-3">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            item.jenisKepegawaian === 'PNS' ? 'bg-indigo-100 text-indigo-700' :
+                            item.jenisKepegawaian.includes('PPPK') ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700'
+                        }">
+                            ${item.jenisKepegawaian}
+                        </span>
+                    </td>
+                    <td class="p-3 font-mono text-[11px] text-slate-600">
+                        <div>NIP: ${item.nip}</div>
+                        <div>NUPTK: ${item.nuptk}</div>
+                    </td>
+                    <td class="p-3 font-medium text-slate-700">${item.pangkatGolongan}</td>
+                    <td class="p-3 font-semibold text-slate-800">${item.mapel}</td>
+                    <td class="p-3 text-center space-x-1">
+                        <button onclick="deleteTeacher(${item.id})" class="px-2 py-1 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg text-xs transition-all font-semibold" title="Hapus Data">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Hapus Data Guru
+        function deleteTeacher(id) {
+            if (confirm("Apakah Anda yakin ingin menghapus data guru ini?")) {
+                teachersData = teachersData.filter(item => item.id !== id);
+                localStorage.setItem('smkn4_teachers_data', JSON.stringify(teachersData));
+                renderTable();
+                showToast("Data guru berhasil dihapus.");
+            }
+        }
+
+        // Admin Access Controls
+        function openAdminAccess() {
+            if (isAdminLoggedIn) {
+                switchTab('admin');
+            } else {
+                openLoginModal();
+            }
+        }
+
+        function openLoginModal() {
+            document.getElementById('loginModal').classList.remove('hidden');
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.add('hidden');
+        }
+
+        function handleAdminLogin(event) {
+            event.preventDefault();
+            const user = document.getElementById('adminUser').value;
+            const pass = document.getElementById('adminPass').value;
+
+            if (user === 'admin' && pass === 'smkn4kolaka') {
+                isAdminLoggedIn = true;
+                sessionStorage.setItem('smkn4_admin_logged', 'true');
+                closeLoginModal();
+                switchTab('admin');
+                showToast("Berhasil masuk sebagai Operator!");
+            } else {
+                alert("Username atau Password Operator salah!");
+            }
+        }
+
+        function logoutAdmin() {
+            isAdminLoggedIn = false;
+            sessionStorage.removeItem('smkn4_admin_logged');
+            switchTab('form');
+            showToast("Berhasil keluar dari mode Operator.");
+        }
+
+        // Modals Script
+        function openScriptModal() {
+            document.getElementById('scriptModal').classList.remove('hidden');
+        }
+
+        function closeScriptModal() {
+            document.getElementById('scriptModal').classList.add('hidden');
+        }
+
+        function copyScriptCode() {
+            const scriptArea = document.getElementById('scriptCodeArea');
+            scriptArea.select();
+            document.execCommand('copy');
+            showToast("Kode Apps Script berhasil disalin ke clipboard!");
+        }
+
+        // Export Table to Excel
+        function exportToExcel() {
+            if (teachersData.length === 0) {
+                alert("Belum ada data guru untuk diekspor!");
+                return;
+            }
+
+            const exportData = teachersData.map((item, index) => ({
+                "No": index + 1,
+                "Nama Guru": item.nama,
+                "Jenis Kepegawaian": item.jenisKepegawaian,
+                "NIP": item.nip,
+                "NUPTK": item.nuptk,
+                "Pangkat/Golongan": item.pangkatGolongan,
+                "Mata Pelajaran": item.mapel
+            }));
+
+            const worksheet = XLSX.utils.json_to_sheet(exportData);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Data_Guru");
+            XLSX.writeFile(workbook, "Rekap_Data_Guru_SMKN4_Kolaka_Utara.xlsx");
+        }
+    </script>
+</body>
+</html>
