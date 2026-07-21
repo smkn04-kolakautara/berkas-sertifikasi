@@ -230,13 +230,16 @@
                             <input type="file" id="fileKGB" accept=".pdf" required class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
                         </div>
 
-                        <!-- File Rekening Bank -->
+                        <!-- File Rekening Bank BPD/BRI/BNI -->
                         <div class="p-3.5 sm:p-4 border border-slate-200 rounded-xl bg-slate-50 hover:bg-white transition-all">
                             <div class="flex items-center justify-between mb-1">
-                                <label class="block text-xs sm:text-sm font-semibold text-slate-800">Buku Rekening Bank SULTRA <span class="text-red-500">*</span></label>
+                                <label class="block text-xs sm:text-sm font-semibold text-slate-800">Buku Rekening BANK BPD/BRI/BNI <span class="text-red-500">*</span></label>
                                 <span class="bg-indigo-100 text-indigo-700 text-[10px] px-2 py-0.5 rounded font-bold">PDF</span>
                             </div>
-                            <p class="text-[10px] text-slate-500 mb-2">Unggah scan halaman depan buku rekening Bank SULTRA</p>
+                            <a href="https://drive.google.com/drive/folders/1p5isGyMwaAY5sIy4q169QI4PS118LRl9?usp=sharing" target="_blank" class="inline-flex items-center text-[10px] text-indigo-600 hover:underline mb-2 font-medium">
+                                <i class="fa-solid fa-folder-open mr-1"></i> Buka Folder Rekening Bank
+                            </a>
+                            <p class="text-[10px] text-slate-500 mb-2">Unggah scan halaman depan buku rekening Bank BPD / BRI / BNI</p>
                             <input type="file" id="fileRekening" accept=".pdf" required class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
                         </div>
 
@@ -346,6 +349,16 @@
                     </div>
                 </a>
 
+                <a href="https://drive.google.com/drive/folders/1p5isGyMwaAY5sIy4q169QI4PS118LRl9?usp=sharing" target="_blank" class="p-3.5 bg-white border border-slate-200 rounded-xl hover:border-indigo-400 hover:shadow-md transition-all flex items-center space-x-3">
+                    <div class="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold shrink-0">
+                        <i class="fa-solid fa-folder"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold text-slate-800 truncate">Folder Rekening Bank BPD/BRI/BNI</p>
+                        <p class="text-[10px] text-slate-500">Google Drive SMKN 4</p>
+                    </div>
+                </a>
+
                 <a href="https://drive.google.com/drive/folders/1_1zrYiYudQ_Xx4hnyz_L-DATcHn86oIl" target="_blank" class="p-3.5 bg-white border border-slate-200 rounded-xl hover:border-indigo-400 hover:shadow-md transition-all flex items-center space-x-3">
                     <div class="w-9 h-9 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center font-bold shrink-0">
                         <i class="fa-solid fa-folder"></i>
@@ -366,7 +379,7 @@
                     </div>
                 </a>
 
-                <a href="https://docs.google.com/spreadsheets/d/1Z6SJj8pteLICgLNGI7gF1oYXLts_A5RFCPnmH7glEvw/edit?usp=drive_web" target="_blank" class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl hover:shadow-md transition-all flex items-center space-x-3">
+                <a href="https://docs.google.com/spreadsheets/d/1Z6SJj8pteLICgLNGI7gF1oYXLts_A5RFCPnmH7glEvw/edit?usp=drive_web" target="_blank" class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl hover:shadow-md transition-all flex items-center space-x-3 sm:col-span-2 lg:col-span-1">
                     <div class="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold shrink-0">
                         <i class="fa-solid fa-table"></i>
                     </div>
@@ -461,9 +474,9 @@ function doPost(e) {
     var folders = {
       skPangkat: "1lAi3_nIcuTzmZiOplaV1Pv6Rs0eubZhA",
       kgb: "1-DyHzYkQKZNehpc8YylKQf6_vwAb2vUT",
+      rekening: "1p5isGyMwaAY5sIy4q169QI4PS118LRl9",
       pernyataan: "1_1zrYiYudQ_Xx4hnyz_L-DATcHn86oIl",
-      skAktif: "1a5PGkEnFntyYDFq1HlmaGkg7WG9K2A-W",
-      rekap: "1nZxKQaGRyB-YzxcRvIMYQNV_YqXO0luQ"
+      skAktif: "1a5PGkEnFntyYDFq1HlmaGkg7WG9K2A-W"
     };
 
     function saveFile(base64Data, fileName, folderId) {
@@ -487,7 +500,7 @@ function doPost(e) {
     // Format Penamaan File: NamaGuru_NIP_NamaBerkas.pdf
     var urlSKPangkat = saveFile(data.files.skPangkat, namaClean + "_" + nipClean + "_SK_Pangkat.pdf", folders.skPangkat);
     var urlKGB = saveFile(data.files.kgb, namaClean + "_" + nipClean + "_KGB.pdf", folders.kgb);
-    var urlRekening = saveFile(data.files.rekening, namaClean + "_" + nipClean + "_Rekening_Bank.pdf", folders.rekap);
+    var urlRekening = saveFile(data.files.rekening, namaClean + "_" + nipClean + "_Rekening_Bank.pdf", folders.rekening);
     var urlSKAktif = saveFile(data.files.skAktif, namaClean + "_" + nipClean + "_SK_Aktif_Mengajar.pdf", folders.skAktif);
     var urlPernyataan = saveFile(data.files.pernyataan, namaClean + "_" + nipClean + "_Surat_Pernyataan.pdf", folders.pernyataan);
 
